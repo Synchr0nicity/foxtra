@@ -89,6 +89,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - High contrast (forced colors) mode keeps the sidebar's selection, drop position and tab group colors, and unavailable popup buttons, visible
 - With reduced motion set, no feature animates
 
+### Changed
+
+- Bursts of events, such as closing many tabs at once, write to storage far less often
+
 ### Fixed
 
 - Merging tab groups leaves a tab where it is if Firefox did not move it to the window of the group
