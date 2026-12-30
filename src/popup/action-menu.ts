@@ -6,6 +6,7 @@ import {
   readStatus,
   setSafeMode,
 } from "../core/state";
+import { t } from "../shared/i18n";
 import type { PopupAction } from "./actions";
 
 const SAFE_MODE = "safe-mode";
@@ -56,14 +57,14 @@ export function menuItems(
 ): MenuItem[] {
   const pause: MenuItem = {
     id: SAFE_MODE,
-    title: "Pause all features",
+    title: t("pauseAll"),
     type: "checkbox",
     checked: safeMode,
   };
   const items = found.map(({ id, action }) => ({ id, title: action.label }));
   if (items.length + 1 <= limit) return [...items, pause];
   return [
-    { id: GROUP, title: "Foxtra" },
+    { id: GROUP, title: t("extensionName") },
     ...items.map((item) => ({ ...item, parentId: GROUP })),
     pause,
   ];

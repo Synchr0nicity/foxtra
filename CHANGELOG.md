@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A user guide with screenshots (docs/user-guide.md), made again with `npm run screenshots`
+- Right-to-left support: when Firefox's interface runs from right to left, the popup, settings, changelog and sidebar are mirrored, including the sidebar's arrow keys, while tab titles and addresses keep their own direction
+- Popup, sidebar and settings pages work at 200 percent text size: text grows with the font size and wraps instead of being cut off, and a cut off tab title is shown in full as a tooltip
+
 - Save sessions automatically at an interval you choose, keeping a set number of copies; unchanged sessions are not saved again (off by default)
 - Return to the last used tab with a keyboard shortcut, optionally across windows (off by default; no shortcut is set by default)
 - Project setup and plan
@@ -86,9 +90,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Move tabs in the sidebar tree by dragging them or with Alt and the arrow keys
 - Tab groups show in the sidebar with their native name, color and collapse state (off by default; asks for the tab groups permission)
 - Tab previews in the sidebar on hover or keyboard focus, kept in memory only (off by default; asks for access to all sites)
+- High contrast (forced colors) mode keeps the sidebar's selection, drop position and tab group colors, and unavailable popup buttons, visible
+- With reduced motion set, no feature animates
+
+### Changed
+
+- Bursts of events, such as closing many tabs at once, write to storage far less often
 
 ### Fixed
 
+- The settings page no longer scrolls sideways at 200 percent text size in a narrow window
+- Closing several tabs at once no longer fills the error list from the tab sidebar
+- A very long page title can no longer freeze the tab search
+- Tab sorting and its undo can no longer be triggered from a web page's content script
+- Screen readers see the items of the sidebar tab menu as one menu
 - Merging tab groups leaves a tab where it is if Firefox did not move it to the window of the group
 - A setting too large for Firefox Sync no longer stops the other settings from syncing
 - Merging tab groups across windows no longer loses tabs when the window they come from stays open

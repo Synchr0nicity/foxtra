@@ -1,28 +1,26 @@
 import { type Feature, on } from "../core/feature";
 import { getSetting } from "../core/settings";
 import { isAllowed, siteRulesSetting } from "../core/site-rules";
+import { batchedStorage } from "../shared/batched-storage";
 import { findExistingDuplicate } from "../shared/duplicate-tabs";
+import { t } from "../shared/i18n";
 
 const ID = "tab-duplicate-warning";
 // Ids of new tabs that have not shown a web page yet. In storage.session: it survives suspension.
 const NEW = `${ID}.new`;
-let queue: Promise<unknown> = Promise.resolve();
-const serial = <T>(task: () => Promise<T>): Promise<T> => {
-  const run = queue.then(task);
-  queue = run.catch(() => {});
-  return run;
-};
-const readNew = async () => ((await browser.storage.session.get(NEW))[NEW] ?? []) as number[];
+const store = batchedStorage(
+  "session",
+  NEW,
+  (stored) => new Set((stored ?? []) as number[]),
+  (ids) => [...ids],
+);
 
 /** Adds or removes a new tab; says whether it was there. */
 const track = (id: number, add: boolean) =>
-  serial(async () => {
-    const ids = await readNew();
-    const had = ids.includes(id);
-    if (had !== add) {
-      const next = add ? [...ids, id] : ids.filter((other) => other !== id);
-      await browser.storage.session.set({ [NEW]: next });
-    }
+  store.update((ids) => {
+    const had = ids.has(id);
+    if (add) ids.add(id);
+    else ids.delete(id);
     return had;
   });
 
@@ -33,16 +31,19 @@ async function check(tab: browser.tabs.Tab) {
   if (!other) return;
   await browser.notifications.create(`${ID}:${other.id}`, {
     type: "basic",
-    title: "This page is already open",
-    message: "Click to switch to the tab that has it.",
+    title: t("duplicateNoticeTitle"),
+    message: t("duplicateNoticeMessage"),
   });
 }
 
 export const tabDuplicateWarning: Feature = {
   id: ID,
-  name: "Warn about duplicate tabs",
-  description:
-    "Shows a notification when a new tab opens a page that is already open. Click it to switch to that tab. No tab is closed. Private windows are left out.",
+  get name() {
+    return t("tabDuplicateWarningName");
+  },
+  get description() {
+    return t("tabDuplicateWarningDescription");
+  },
   category: "tabs",
   permissions: ["tabs", "cookies", "notifications"],
   siteRules: true,
@@ -79,5 +80,5 @@ export const tabDuplicateWarning: Feature = {
     ),
   ],
   start: () => {},
-  stop: () => serial(() => browser.storage.session.remove(NEW)),
+  stop: () => store.remove(),
 };
