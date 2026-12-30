@@ -115,7 +115,6 @@ export async function onActionMenuClick(
  */
 export function startActionMenu(features: Feature[]) {
   browser.menus.onClicked.addListener((info) => {
-    console.log("hearing all menu clicks!");
     onActionMenuClick(features, String(info.menuItemId)).catch((error) =>
       reportError("core", "run a menu entry", error),
     );

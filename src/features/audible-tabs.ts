@@ -37,8 +37,6 @@ function render(el: HTMLElement) {
   list.setAttribute("aria-label", "Tabs playing sound");
   el.append(note, list);
 
-  console.log("list of rendered audible tabs", list);
-
   const rows = new Map<number, Row>();
   const refreshNote = () => {
     note.textContent = rows.size ? "" : EMPTY;
@@ -74,15 +72,6 @@ function render(el: HTMLElement) {
       jump,
     };
     mute.addEventListener("click", () => {
-      console.log("mute function", {
-        id: tab.id,
-        title: tab.title,
-        audible: tab.audible,
-        muted: tab.mutedInfo?.muted,
-        incognito: tab.incognito,
-        url: tab.url,
-      });
-
       attempt("mute a tab", async () => {
         // Flip before waiting, so a second click toggles back.
         const next = !row.muted;
@@ -132,15 +121,6 @@ function render(el: HTMLElement) {
 
   // Listed means audible, which Firefox keeps true for a muted tab that is still playing.
   const sync = (tab: browser.tabs.Tab) => {
-    console.log("sync function", {
-      id: tab.id,
-      title: tab.title,
-      audible: tab.audible,
-      muted: tab.mutedInfo?.muted,
-      incognito: tab.incognito,
-      url: tab.url,
-    });
-
     const { id } = tab;
     if (id === undefined) return;
     if ((!tab.audible && !tab.mutedInfo?.muted) || tab.incognito)
